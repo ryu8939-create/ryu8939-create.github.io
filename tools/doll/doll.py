@@ -10,6 +10,7 @@ ap.add_argument("--threads", type=int, default=4); ap.add_argument("--check", ac
 ap.add_argument("--assets", default=os.environ.get("DOLL_ASSETS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")))
 ap.add_argument("--device", default="CPU", choices=["CPU", "GPU"])
 A = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])   # blender -b -P doll.py -- 장면 출력폴더
+A.out = os.path.abspath(A.out)   # Blender는 상대 경로를 C:\\ 기준으로 풀어서 절대 경로로 바꿈
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene; COL = S.collection; rnd = random.Random(7); FPS = 12
 def link(o, parent=None):
@@ -381,7 +382,7 @@ S.render.engine = "CYCLES"; cy = S.cycles; cy.device = "CPU"; cy.samples = A.sam
 cy.use_adaptive_sampling = True; cy.adaptive_threshold = .05; cy.caustics_reflective = cy.caustics_refractive = False; cy.seed = 3
 if A.device == "GPU":
     pr = bpy.context.preferences.addons["cycles"].preferences
-    for kind in ("OPTIX", "CUDA"):
+    for kind in ("CUDA", "OPTIX"):   # PC 드라이버(560.94)가 OptiX 초기화에 실패해서 CUDA 먼저
         try: pr.compute_device_type = kind; pr.get_devices()
         except Exception: continue
         g = [d for d in pr.devices if d.type == kind]

@@ -321,7 +321,7 @@ def r41():
     return shot_draw_with("pencil", N(41))
 def shot_draw_with(kind, n):
     set_workshop(); paper(); PC = pencil() if kind == "pencil" else empty("gs"); r = .024
-    if kind != "pencil": rk = rock("gstick", (0, 0, .15), (.034, .032, .16), GRAPH, PC, seed=77, rough=.16); r = .032
+    if kind != "pencil": rk = rock("gstick", (0, 0, .17), (.028, .026, .19), GRAPH, PC, seed=77, rough=.12); r = .026
     DS = mat("dirtyskin", (.78, .47, .25), .5, W, .30, 1.6, coat=.15); DN = next(x for x in DS.node_tree.nodes if x.type == "VECT_MATH")
     fist(-1, r - .001, SKIN if kind == "pencil" else DS); flat(1); c = V((-.13, -.68)); PT = [c + .125 * V((math.sin(a), math.cos(a))) for a in [math.radians(36 + 144 * i) for i in range(6)]]
     if kind != "pencil": PT = [c + V(((-.12 if i % 2 else .12), .10 - .035 * i)) for i in range(6)]
@@ -332,9 +332,9 @@ def shot_draw_with(kind, n):
         PC.matrix_world = M.Translation(q) @ aim(d, V((0, 1, 0))).to_4x4(); LOG["gap"] = max(LOG["gap"], abs(q.z - TZ - .008) if ST <= f <= END else 0); hold_fist(-1, q + d * (.165 if kind == "pencil" else .20), d)
         lp = V((.14, -.60, TZ + .004)); Rz = M.Rotation(.35, 3, "Z"); E, w = HANDS[1]; E.location = lp; E.rotation_quaternion = Rz.to_quaternion(); arm(1, lp + Rz @ w)
         if kind != "pencil":       # 손이 점점 흑연 가루로 검어짐
-            u = ease((f - ST) / 22) * .85; DN.inputs[0].default_value = [a_ + (b_ - a_) * u for a_, b_ in zip((.78, .47, .25), (.07, .065, .07))]
+            u = ease((f - ST) / 22) * .55; DN.inputs[0].default_value = [a_ + (b_ - a_) * u for a_, b_ in zip((.78, .47, .25), (.07, .065, .07))]
         pts = [V((*a, TZ + .005)) for a in PT[:i + 1]] + [V((*p, TZ + .005))]; f > ST and setpts(line, pts); line.data.splines[0].use_smooth = False
-    return dict(dyn=lambda f: [PC, line], light=(-1.9, -2.7, 2.3), floor=TZ, key=lambda f: 0, n=n, pose=pose, cams=[(1, camera((.95, -2.75, 1.32), (-.02, -.30, .74), 52, 2.8, (-.05, -.45, .7))), (22 if kind == "pencil" else 16, camera((.42, -1.52, 1.02), (-.15, -.63, .555), 60, 4, (-.17, -.62, .56)))])
+    return dict(dyn=lambda f: [PC, line], light=(-1.9, -2.7, 2.3), floor=TZ, key=lambda f: 0, n=n, pose=pose, cams=[(1, camera((.95, -2.75, 1.32), (-.02, -.30, .74), 52, 2.8, (-.05, -.45, .7))), (22, camera((.42, -1.52, 1.02), (-.15, -.63, .555), 60, 4, (-.17, -.62, .56))) if kind == "pencil" else (16, camera((.62, -1.95, 1.22), (-.10, -.50, .62), 52, 4, (-.17, -.60, .58)))])
 @shot
 def r27():       # 흑연 반죽
     set_workshop(); box("kb", (0, -.62, TZ + .012), (.56, .42, .024), CUT, bevel=.006); D = ball("dgh", (0, -.62, TZ + .09), 1, DOUGH, seg=48); z = TZ + .024; n = N(27); ball("cly", (.50, -.72, TZ + .05), (.10, .09, .06), CLAY)

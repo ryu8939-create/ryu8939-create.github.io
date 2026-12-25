@@ -15,5 +15,5 @@ for i, r in sorted(R.items()):
     if not seq: continue
     if len(seq) < r["n"]: print("SHORT row", i, len(seq), r["n"]); bad = 1; continue
     lst = os.path.join(D, f"row_{i:02d}.txt"); open(lst, "w", encoding="utf-8").write("".join(f"file '{os.path.abspath(p).replace(chr(92), '/')}'\nduration {1 / 12:.8f}\n" for p in seq) + f"file '{os.path.abspath(seq[-1]).replace(chr(92), '/')}'\n")
-    subprocess.run([FF, "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-vf", "fps=24,format=yuv420p", "-frames:v", str(len(seq) * 2), "-c:v", "libx264", "-crf", "14", "-preset", "fast", os.path.join(D, f"row_{i:02d}.mp4")], check=True); print("row", i, len(seq))
+    subprocess.run([FF, "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-vf", "fps=24,scale=1280:720:flags=lanczos,format=yuv420p", "-frames:v", str(len(seq) * 2), "-c:v", "libx264", "-crf", "14", "-preset", "fast", os.path.join(D, f"row_{i:02d}.mp4")], check=True); print("row", i, len(seq))
 print("ASSEMBLE", "FAILED" if bad else "DONE")

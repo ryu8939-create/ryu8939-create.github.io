@@ -302,7 +302,7 @@ def set_forest():
     for i in range(14): x, y = rnd.uniform(-1.6, 3), rnd.uniform(-3, 2); s = rnd.uniform(.03, .08); (V((x, y)) - V((0, -.4))).length > .75 and rock(f"r{i}", (x, y, s * .2), (s * 1.3, s, s * .7), ROCK, seed=i)
 def shot_chop():
     set_forest(); Y = V((0, -.93, 0)); CAM = V((-3.9, -2.1, 1.25))
-    cyl("st", (Y.x, Y.y, .20), .10, .40, BARK, seg=32, r2=.088); STC = cyl("stc", (Y.x, Y.y, .402), .082, .008, CUT, seg=32)
+    st_ = cyl("st", (Y.x, Y.y, .20), .10, .40, BARK, seg=32, r2=.088); st_.data.transform(M.Translation((0, 0, -.75))); st_.location.z = .95   # 위 줄기와 무늬 좌표를 맞춰 경계선을 없앰; STC = cyl("stc", (Y.x, Y.y, .402), .082, .008, CUT, seg=32)
     TR = empty("fell"); TR.location = (Y.x, Y.y, .40); cyl("tk", (0, 0, .55), .086, 1.10, BARK, TR, 32, .06); TKC = cyl("tkc", (0, 0, .002), .080, .008, CUT, TR, 32)
     LF = mat("leafbig", (.13, .34, .07), .6, W, .35, 1.5, coat=.1)
     for k in range(3): z = .72 + .34 * k; R = .50 - .11 * k; lathe("cone", smooth([(R * .85, z), (R, z + .05), (R * .5, z + .28), (.015, z + .56)], 6), LF, TR, 48)

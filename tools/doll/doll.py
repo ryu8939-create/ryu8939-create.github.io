@@ -197,7 +197,7 @@ def hold_fist(s, pos, zdir):
 def hold_cup(s, pos, up, fwd):
     E, w = HANDS[s]; R = aim(up, -fwd); E.location = pos; E.rotation_quaternion = R.to_quaternion(); arm(s, pos + R @ w)
 def body(lean=0, twist=0, side=0, blink=False, oh=False, dz=0, look=0):
-    BODY.rotation_euler = [math.radians(a) for a in (lean, side, twist)]; BODY.location.z = .10 + dz; HEAD.rotation_euler = (0, 0, math.radians(look))
+    side += globals().get('WALK', {}).get('side', 0.); BODY.rotation_euler = [math.radians(a) for a in (lean, side, twist)]; BODY.location.z = .10 + dz; HEAD.rotation_euler = (0, 0, math.radians(look))
     for o in OPEN: o.hide_render = blink
     for o in SHUT: o.hide_render = not blink
     SMILE.hide_render = oh; OH.hide_render = not oh; bpy.context.view_layer.update()
@@ -250,7 +250,7 @@ def camera(loc, to, lens, fstop, focus=None):
 STATIC = set()
 def place(o, pos, R): o.matrix_world = M.Translation(pos) @ R.to_4x4()
 # ============================================================ 장면 1: 돌 깨기 (새벽 강가)
-def shot_knap():
+def set_river():
     world("evening_meadow", .55, 40); sky(0, 0, (.10, .22, .42), (1.0, .52, .28)); ground((.30, .27, .22), amp=.08)
     area((-2.6, -2.0, 1.9), (0, -.2, .5), 170, 1.0, (1, .70, .45)); area((2.5, -2.5, 2.4), (0, 0, .6), 60, 2.5, (.6, .75, 1)); area((1.2, 2.6, 2.2), (0, 0, .8), 120, 1.2, (1, .6, .4))
     water = box("water", (0, 3.6, .0), (18, 2.6, .07), mat("water", (.05, .16, .22), .08, coat=1), bevel=0)
@@ -263,7 +263,10 @@ def shot_knap():
     for _ in range(60):
         a, d = rnd.uniform(0, 6.28), rnd.uniform(1.0, 3.2)
         if d * math.sin(a) > -.7: tuft(d * math.cos(a), d * math.sin(a), g, .16)
+def stump():
     cyl("stump", (0, -.50, .16), .24, .32, BARK, seg=40); cyl("stop", (0, -.50, .322), .225, .012, CUT, seg=40)
+def shot_knap():
+    set_river(); stump()
     core = rock("core", (0, 0, 0), (.115, .095, .085), ROCK2, seed=12, rough=.34, detail=2); ham = rock("ham", (0, 0, 0), (.085, .078, .075), ROCK, seed=9, rough=.12)
     cup(-1, .075); cup(1, .085); ROOT.rotation_euler.z = 0
     chips = [rock(f"ch{i}", (0, 0, -5), (.022, .016, .009), ROCK2, seed=20 + i, rough=.5, detail=1) for i in range(9)]; cd = [(rnd.uniform(-1, .5), rnd.uniform(-1, .1), rnd.uniform(.9, 1.7)) for _ in chips]
@@ -284,10 +287,10 @@ def shot_knap():
                 c.location = q; c.rotation_euler = (T * 14, T * 9, i)
     return dict(dyn=lambda f: [core, ham] + chips, light=(-2.6, -2.0, 1.9), floor=0, key=lambda f: 0, n=38, pose=pose, cams=[(1, camera((1.25, -3.25, 1.10), (-.04, -.18, .57), 50, 2.8, (0, -.45, .6)))])
 # ============================================================ 장면 2: 나무 베기 (낮 숲)
-def shot_chop():
+def set_forest():
     world("meadow_2", .8, 120); sky(0, 0, (.16, .42, .78), (.72, .88, .95)); ground((.20, .34, .08), amp=.10)
     area((-3.0, -2.6, 3.6), (0, -.4, .5), 420, .8, (1, .93, .78)); area((-2.5, 2.0, 2.2), (0, -.2, .7), 70, 2.5, (.75, .88, 1))
-    g = mat("grass", (.16, .33, .05), .8); Y = V((0, -.93, 0)); CAM = V((-3.9, -2.1, 1.25))
+    g = mat("grass", (.16, .33, .05), .8); CAM = V((-3.9, -2.1, 1.25))
     for i in range(46):
         a, d = rnd.uniform(-2.2, 1.7), rnd.uniform(2.0, 6.5); x, y = d * math.cos(a), d * math.sin(a) - .5
         if x < .7 or abs(x) < 1.0: continue
@@ -296,6 +299,8 @@ def shot_chop():
         x, y = rnd.uniform(-1.9, 4), rnd.uniform(-3.5, 2.5)
         if (V((x, y)) - V((0, -.4))).length > .55 and (V((x, y)) - V((CAM.x, CAM.y))).length > 1.0: tuft(x, y, g, rnd.uniform(.07, .14))
     for i in range(14): x, y = rnd.uniform(-1.6, 3), rnd.uniform(-3, 2); s = rnd.uniform(.03, .08); (V((x, y)) - V((0, -.4))).length > .75 and rock(f"r{i}", (x, y, s * .2), (s * 1.3, s, s * .7), ROCK, seed=i)
+def shot_chop():
+    set_forest(); Y = V((0, -.93, 0)); CAM = V((-3.9, -2.1, 1.25))
     cyl("st", (Y.x, Y.y, .20), .10, .40, BARK, seg=32, r2=.088); STC = cyl("stc", (Y.x, Y.y, .402), .082, .008, CUT, seg=32)
     TR = empty("fell"); TR.location = (Y.x, Y.y, .40); cyl("tk", (0, 0, .55), .086, 1.10, BARK, TR, 32, .06); TKC = cyl("tkc", (0, 0, .002), .080, .008, CUT, TR, 32)
     LF = mat("leafbig", (.13, .34, .07), .6, W, .35, 1.5, coat=.1)
@@ -330,7 +335,8 @@ def shot_chop():
                 v = V(cd[i]); T1 = t / 12 + .03; z0 = .42; Tl = (v.z + math.sqrt(v.z ** 2 + 19.6 * (z0 - .015))) / 9.8; T1 = min(T1, Tl); c.location = (Y.x - .1 + v.x * T1, Y.y + v.y * T1, z0 + v.z * T1 - 4.9 * T1 * T1); c.rotation_euler = (T1 * 11, T1 * 8, i)
     return dict(dyn=lambda f: [AX] + chips + ([TR] if f > FALL or abs(TR.rotation_euler.y) > 1e-6 else []), light=(-3.0, -2.6, 3.6), floor=0, key=lambda f: (sum(f >= h for h in HITS), f > FALL), n=62, pose=pose, cams=[(1, camera(CAM, (0, -.80, .78), 38, 4, (0, -.4, .6)))])
 # ============================================================ 장면 3: 연필로 그리기 (밤 작업실)
-def shot_draw():
+TZ = .46
+def set_workshop():
     world("autumn_forest_01", .10, 0); wall = mat("wall", (.42, .27, .16), .8, "plywood", .5, .8, .3)
     for i in range(22): box(f"pl{i}", (-3.3 + i * .31, 1.25, 1.2), (.30, .05, 3.0), wall, bevel=.008).rotation_euler.z = rnd.uniform(-.01, .01)
     ground((.16, .10, .06), amp=0); FR_ = mat("frame", (.30, .16, .08), .5, W, .5, 2)
@@ -338,13 +344,16 @@ def shot_draw():
     for x, z, w, h in ((-.95, 1.82, .84, .07), (-.95, 1.02, .90, .08), (-1.33, 1.42, .07, .84), (-.57, 1.42, .07, .84), (-.95, 1.42, .03, .8), (-.95, 1.42, .74, .03)): box("wf", (x, 1.17, z), (w, .07, h), FR_)
     box("shelf", (.95, 1.08, 1.28), (1.2, .26, .05), FR_); cols = [(.55, .14, .07), (.70, .48, .16), (.12, .30, .28), (.62, .58, .48), (.10, .11, .13)]
     for i in range(6): h = rnd.uniform(.12, .24); lathe(f"jar{i}", smooth([(.05, 0), (.075, .03), (.075, h * .7), (.045, h * .9), (.052, h)], 5), mat(f"jar{i % 5}", cols[i % 5], .25, coat=.6), seg=32).location = (.48 + i * .19, 1.06, 1.305)
-    TZ = .46; box("desk", (0, -.62, TZ - .035), (2.3, .82, .07), mat("desk", (.5, .5, .5), .5, "wood_table", 1, .9, .2), bevel=.012)
+    box("desk", (0, -.62, TZ - .035), (2.3, .82, .07), mat("desk", (.5, .5, .5), .5, "wood_table", 1, .9, .2), bevel=.012)
     for x in (-1.05, 1.05): box("leg", (x, -.62, .2), (.09, .6, .42), FR_)
-    ELBOW["down"] = .25
-    P0 = V((-.10, -.66, TZ + .004)); box("paper", (P0.x, P0.y, TZ + .002), (.50, .40, .004), mat("paper", (.87, .83, .74), .9, nscale=80, tint=.05, bump=.2), bevel=.001, rot=(0, 0, .10))
     cyl("lb", (.62, -.55, TZ + .02), .10, .04, FR_, seg=32); tube("lp", [(.62, -.55, TZ), (.66, -.50, TZ + .30), (.56, -.52, TZ + .50)], .014, FR_); lathe("shade", [(.13, 0), (.05, .13), (.015, .14)], mat("shade", (.70, .20, .08), .5, coat=.3)).location = (.54, -.53, TZ + .42)
     ball("bulb", (.54, -.53, TZ + .43), .04, mat("bulb", (1, .75, .42), 1, emit=14)); area((.54, -.53, TZ + .40), (.1, -.62, TZ), 9, .14, (1, .72, .42))
     area((-1.9, -2.7, 2.3), (0, -.3, .75), 95, 1.6, (1, .80, .58)); area((-1.4, .9, 1.9), (0, -.1, .9), 45, .8, (.45, .62, 1)); area((1.8, -.2, 1.9), (0, 0, .9), 40, .8, (1, .7, .45))
+    ELBOW["down"] = .25
+def paper():
+    P0 = V((-.10, -.66, TZ + .004)); box("paper", (P0.x, P0.y, TZ + .002), (.50, .40, .004), mat("paper", (.87, .83, .74), .9, nscale=80, tint=.05, bump=.2), bevel=.001, rot=(0, 0, .10))
+def shot_draw():
+    set_workshop(); paper()
     for i in range(8): s = tube(f"sh{i}", [V((.27 + .03 * math.cos(t) + .02 * i, -.80 + .03 * math.sin(t) + (i % 3) * .06, TZ + .012 + .004 * t)) for t in [j * .5 for j in range(8)]], .005, CUT)
     PC = empty("pencil"); r = .024; YEL = mat("yellow", (.88, .50, .03), .3, coat=.8)
     cyl("pb", (0, 0, .30), r, .42, YEL, PC, 6, smooth=False); cyl("pw", (0, 0, .055), .007, .07, CUT, PC, 24, r); cyl("pl", (0, 0, .010), .0008, .020, EYE, PC, 16, .007); cyl("pe", (0, 0, .513), r * .98, .008, CUT, PC, 6, smooth=False)
@@ -363,7 +372,11 @@ def shot_draw():
         pts = [V((*a, TZ + .005)) for a in PT[:i + 1]] + [V((*p, TZ + .005))]; f > ST and setpts(line, pts); line.data.splines[0].use_smooth = False
     return dict(dyn=lambda f: [PC, line], light=(-1.9, -2.7, 2.3), floor=TZ, key=lambda f: 0, n=48, pose=pose, cams=[(1, camera((.95, -2.75, 1.32), (-.02, -.30, .74), 52, 2.8, (-.05, -.45, .7))), (22, camera((.42, -1.52, 1.02), (-.15, -.63, .555), 60, 4, (-.17, -.62, .56)))])
 # ============================================================ 렌더
-SH_ = {"knap": shot_knap, "chop": shot_chop, "draw": shot_draw}[A.shot]()
+SHOTS = {"knap": shot_knap, "chop": shot_chop, "draw": shot_draw}
+_sp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pencil_scenes.py")
+if os.path.exists(_sp): exec(compile(open(_sp, encoding="utf-8").read(), _sp, "exec"))
+if A.shot == "list": print("SHOTS", " ".join(SHOTS)); sys.exit()
+SH_ = SHOTS[A.shot]()
 S.render.engine = "CYCLES"; cy = S.cycles; cy.device = "CPU"; cy.samples = A.samples; cy.use_denoising = True; cy.denoiser = "OPENIMAGEDENOISE"; cy.max_bounces = 4; cy.diffuse_bounces = 2; cy.glossy_bounces = 2
 cy.use_adaptive_sampling = True; cy.adaptive_threshold = .05; cy.caustics_reflective = cy.caustics_refractive = False; cy.seed = 3
 if A.device == "GPU":

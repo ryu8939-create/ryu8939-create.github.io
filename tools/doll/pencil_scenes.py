@@ -452,7 +452,7 @@ def r40b(): return bench_pencil(True)
 def r43():       # 지구본의 적도 띠
     set_workshop(); G_ = empty("glb"); G_.location = (0, -.60, TZ + .36); gm = mat("globe", (1, 1, 1), .4, coat=.4); Nn, Ln = gm.node_tree.nodes, gm.node_tree.links; tc = Nn.new("ShaderNodeTexCoord"); ti = Nn.new("ShaderNodeTexImage"); ti.image = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "globe_tex.png")); Ln.new(tc.outputs["UV"], ti.inputs[0]); Ln.new(ti.outputs[0], next(x for x in Nn if x.type == "BSDF_PRINCIPLED").inputs["Base Color"])
     bm = bmesh.new(); bm.loops.layers.uv.new("UVMap"); bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=.24, calc_uvs=True); obj("gsp", bm, gm, G_); bd = tube("band", [(.243 * math.cos(a), .243 * math.sin(a), 0) for a in [math.tau * i / 72 for i in range(73)]], .012, mat("bandm", (.95, .35, .05), .5, emit=.6), G_); cyl("gbs", (0, -.60, TZ + .02), .15, .04, HANDLE, seg=40); cyl("gst", (0, -.60, TZ + .08), .018, .10, HANDLE, seg=16)
-    def ex(f): G_.rotation_euler = (math.radians(12), 0, math.radians(-60 + f * 2.5)); bd.hide_render = f < 10
+    def ex(f): G_.rotation_euler = (math.radians(12), 0, math.radians(145 - 150 * (1 - min(f, 34) / 34) ** 3 + max(0, f - 34) * .25)); bd.hide_render = f < 10
     return hide_doll(act(N(43), [(1, camera((.35, -2.2, 1.05), (0, -.60, TZ + .30), 55, 3.5))], extra=ex, dyn=[G_], light=(-1.9, -2.7, 2.3), floor=TZ, body_=[(1, dict(dz=-3))]))
 @shot
 def r45():       # 빵으로 연필 자국 지우기
